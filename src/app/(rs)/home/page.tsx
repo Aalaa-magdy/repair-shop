@@ -1,6 +1,4 @@
-export const metadata={
-    title: "Home "
-} 
+import {redirect} from 'next/navigation'
 export default function Home (){
-    return <h2 className='text-red-200'>Home Page</h2>
+    redirect("/tickets")
 }

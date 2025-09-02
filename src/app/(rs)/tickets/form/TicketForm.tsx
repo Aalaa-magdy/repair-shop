@@ -58,9 +58,11 @@ export default function TicketForm({ customer, ticket , techs,isEditable = true 
        reset: resetSaveAction,
      } = useAction(saveTicketAction,{
        onSuccess({data}){
+        if(data?.message){
          toast.success("Success! 🎉",{
            description: data?.message
          })
+        }
        },
        onError({error}){
     

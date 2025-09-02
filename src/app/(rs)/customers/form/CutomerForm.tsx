@@ -63,9 +63,11 @@ export default function CustomerForm({ customer }: Props) {
     reset: resetSaveAction
   } = useAction(saveCustomerAction,{
     onSuccess({data}){
-      toast.success("Success! 🎉",{
+      if(data?.message)
+      {toast.success("Success! 🎉",{
         description: data?.message
       })
+    }
     },
     onError({error}){
    
