@@ -1,6 +1,7 @@
 import TicketSearch from "@/app/(rs)/tickets/TicketSearch"
 import { getOpenTickets } from "@/lib/queries/getOpenTickets"
 import { getTicketSearchResults } from "@/lib/queries/getTicketSearchResults"
+import TicketTable from "@/app/(rs)/tickets/TicketTable"
 export const metadata={
     title: "Ticket Search"
 }
@@ -11,18 +12,21 @@ export default async function Tickets(
 
     if(!searchText){
         const results = await getOpenTickets()  
+       
         return (
             <>
                <TicketSearch />
-               <p>{JSON.stringify(results)}</p>
+               {results.length ?<TicketTable data={results}/> :<p className="mt-4">No Open Tickets Found</p>}
             </>
         )
     }
     const results = await getTicketSearchResults(searchText)
+
     return(
        <>
          <TicketSearch/>
-         <p>{JSON.stringify(results)}</p>
+          {results.length ?<TicketTable data={results}/> :  <p className="mt-4">No results found</p>}
+          
        </>
     )
 }

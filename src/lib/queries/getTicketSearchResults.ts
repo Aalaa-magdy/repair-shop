@@ -26,7 +26,9 @@ export async function getTicketSearchResults( searchText:string ){
         ${`%${searchText.toLowerCase().replace(' ','% ')}%`}`,
         
      ))
-     .orderBy(asc(tickets.createdAt ))
+     .orderBy(asc(tickets.createdAt  ))
 
      return results
 }
+
+export type TicketSearchResultsType =  Awaited<ReturnType<typeof getTicketSearchResults>>  
