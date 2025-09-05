@@ -7,7 +7,12 @@ import {
     flexRender,
     getCoreRowModel,
     useReactTable,
-    getPaginationRowModel
+    ColumnFiltersState,
+    SortingState,
+    getPaginationRowModel,
+    getFacetedUniqueValues,
+    getFilteredRowModel,
+    getSortedRowModel
 } from "@tanstack/react-table"
 
 import {
@@ -16,18 +21,22 @@ import {
     TableCell,
     TableHead,
     TableHeader,
-    TableRow
+    TableRow,
+
 } from "@/components/ui/table"
 
 import {
     CircleCheckIcon,
-    CircleXIcon
+    CircleXIcon,
+    ArrowUpDown,
+    ArrowDown,
+    ArrowUp
 } from "lucide-react"
 
 import {useRouter} from "next/navigation"
 import { Button } from "@/components/ui/button"
-
-
+import { useState} from "react"
+import Filter from "@/components/react-table/Filter"
 type Props= {
     data : TicketSearchResultsType,
 }
@@ -37,6 +46,13 @@ type RowType = TicketSearchResultsType[0]
 export default function TicketTable({data}:Props){   
 
      const router = useRouter()
+     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+     const [sorting,setSorting] = useState<SortingState>([
+        {
+        id:"ticketData",
+        desc: false   
+       }])
+     
      const columnHeaderArray : Array <keyof RowType>=[
         "ticketDate",
         "title",
@@ -66,7 +82,26 @@ export default function TicketTable({data}:Props){
             return value
          },{
             id:columnName,
-            header: columnName[0].toUpperCase() + columnName.slice(1),
+            header: ({column}) =>{
+                return (
+                    <Button
+                       variant="ghost"
+                       className="flex justify-between w-full pl-1"
+                       onClick={()=> column.toggleSorting(column.getIsSorted()  ==="asc")}>
+                        {columnName[0].toUpperCase()+ columnName.slice(1)}
+                        
+                        {column.getIsSorted() === "asc" && (
+                            <ArrowUp className="w-4 h-4 ml-2" />
+                        ) }
+                         {column.getIsSorted() === "desc" && (
+                            <ArrowDown className="w-4 h-4 ml-2" />
+                        ) }
+                         {column.getIsSorted() !== "desc" && column.getIsSorted() !=="asc" && (
+                            <ArrowUpDown className="w-4 h-4 ml-2" />
+                        ) }
+                    </Button>
+                )
+            },
             cell: ({ getValue})=>{
                 const value = getValue()
                 if(columnName === "completed"){
@@ -85,13 +120,22 @@ export default function TicketTable({data}:Props){
      const table = useReactTable({
         data,
         columns,
+        state :{
+            sorting,
+            columnFilters,
+        },
         initialState:{
             pagination:{
                 pageSize : 10
             }
         },
+        onColumnFiltersChange:setColumnFilters,
+        onSortingChange:setSorting,
         getCoreRowModel : getCoreRowModel(),
-        getPaginationRowModel :getPaginationRowModel()
+        getPaginationRowModel :getPaginationRowModel(),
+        getFilteredRowModel : getFilteredRowModel(),
+        getFacetedUniqueValues: getFacetedUniqueValues(),
+        getSortedRowModel : getSortedRowModel()
      })
 
      return (
@@ -113,6 +157,11 @@ export default function TicketTable({data}:Props){
                                     )
                                  }
                              </div>
+                             {header.column.getCanFilter()?(
+                                <div className="grid place-content-center">
+                                    <Filter column={header.column}/>
+                                </div>
+                             ): null}
                         </TableHead>
                       )})}
                      </TableRow>
@@ -151,13 +200,24 @@ export default function TicketTable({data}:Props){
                   </p>       
               </div>
               <div className="space-x-1">
+                    <Button 
+                     variant="outline"
+                     onClick={()=> table.resetSorting ()}
+                     >
+                        Reset Sorting
+                  </Button>
                   <Button 
+                     variant="outline"
+                     onClick={()=> table.resetColumnFilters  ()}
+                     >
+                        Reset Filters
+                  </Button>
+                     <Button 
                      variant="outline"
                      onClick={()=> table.previousPage()}
                      disabled={!table.getCanPreviousPage()}>
                         Previous
                   </Button>
-
                   <Button 
                      variant="outline"
                      onClick={()=> table.nextPage()}

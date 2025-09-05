@@ -1,4 +1,8 @@
-function DebouncedInput({
+ import { InputHTMLAttributes , useEffect,useState } from "react"
+import { Input } from "@/components/ui/input"
+
+
+export function DebouncedInput({
   value: initialValue,
   onChange,
   debounce = 500,
@@ -8,21 +12,21 @@ function DebouncedInput({
   onChange: (value: string | number) => void
   debounce?: number
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange'>) {
-  const [value, setValue] = React.useState(initialValue)
+  const [value, setValue] = useState(initialValue)
 
-  React.useEffect(() => {
+  useEffect(() => {
     setValue(initialValue)
   }, [initialValue])
 
-  React.useEffect(() => {
+  useEffect(() => {
     const timeout = setTimeout(() => {
       onChange(value)
     }, debounce)
 
     return () => clearTimeout(timeout)
-  }, [value])
+  }, [value,debounce])  
 
   return (
-    <input {...props} value={value} onChange={e => setValue(e.target.value)} />
+    <Input {...props} value={value} onChange={e => setValue(e.target.value)} />
   )
 }
